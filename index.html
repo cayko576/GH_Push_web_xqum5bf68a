@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top, #1a1a2e, #0d0d17);
+    color: #eaeaea;
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    margin: 0; padding: 40px 24px;
+    font-size: 16px;
+  }
+  .container {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 44px 48px;
+    max-width: 680px; width: 100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+  }
+  h1 { font-size: 22px; text-align: center; color: #7f9cf5; margin: 0 0 22px; letter-spacing: 0.5px; }
+  .progress { text-align: center; font-size: 14px; color: #888; margin-bottom: 26px; letter-spacing: 1px; text-transform: uppercase; }
+  .progress span { color: #7f9cf5; font-weight: 700; }
+  .question { font-size: 22px; margin-bottom: 22px; line-height: 1.6; font-weight: 500; }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 16px 18px; font-size: 18px;
+    border-radius: 10px; border: 1px solid #333;
+    background: #0a0a14; color: #eaeaea;
+    margin-bottom: 14px; font-family: inherit; transition: 0.15s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: none; border-color: #7f9cf5; box-shadow: 0 0 0 3px rgba(127,156,245,0.25);
+  }
+  input:disabled { opacity: 0.4; cursor: not-allowed; }
+  button {
+    padding: 14px 28px; font-size: 16px; border-radius: 10px; border: none;
+    background: #7f9cf5; color: #0a0a14; font-weight: 700; cursor: pointer;
+    transition: 0.15s; margin-right: 10px; margin-bottom: 10px; font-family: inherit;
+    letter-spacing: 0.3px; user-select: none; -webkit-user-select: none;
+  }
+  button:hover:not(:disabled) { background: #6a7fe0; transform: translateY(-1px); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary { background: #555; color: #eee; }
+  button.secondary:hover:not(:disabled) { background: #666; }
+  button.danger { background: #e53e3e; color: #fff; }
+  button.danger:hover:not(:disabled) { background: #c53030; }
+  .code {
+    font-size: 42px; letter-spacing: 14px; font-family: 'Courier New', monospace;
+    text-align: center; padding: 26px; background: #0a0a14; border-radius: 12px;
+    margin: 14px 0; color: #7f9cf5; border: 1px dashed #444; font-weight: 700;
+  }
+  .feedback { margin-top: 20px; font-size: 15px; min-height: 24px; font-weight: 600; text-align: center; }
+  .feedback.error { color: #fc8181; }
+  .feedback.ok { color: #68d391; }
+  .hold-buttons { display: flex; gap: 16px; margin-bottom: 14px; }
+  .hold-buttons button { flex: 1; padding: 32px 16px; font-size: 20px; margin: 0; }
+  .hold-buttons button.active { background: #68d391; color: #0a0a14; }
+  .big-number {
+    font-size: 64px; text-align: center; font-family: 'Courier New', monospace;
+    padding: 28px; margin: 14px 0; color: #f6ad55; background: #0a0a14;
+    border-radius: 12px; word-break: break-all; font-weight: 700; border: 1px solid #222;
+  }
+  .counter { text-align: center; font-size: 15px; color: #888; margin-bottom: 14px; }
+  .checkbox-wrap { margin: 18px 0; font-size: 18px; }
+  .checkbox-wrap label {
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+    padding: 14px 18px; border-radius: 10px; transition: 0.15s;
+    border: 1px solid #222; background: rgba(255,255,255,0.02);
+  }
+  .checkbox-wrap label:hover { background: rgba(255,255,255,0.06); border-color: #444; }
+  .checkbox-wrap input[type="checkbox"] { width: 24px; height: 24px; cursor: pointer; accent-color: #7f9cf5; flex-shrink: 0; }
+  .win-screen { text-align: center; padding: 20px 10px; }
+  .win-screen .trophy { font-size: 96px; margin-bottom: 14px; }
+  .win-screen h2 { color: #68d391; margin: 0 0 16px; font-size: 30px; }
+  .win-screen p { color: #bbb; font-size: 16px; }
+  .win-code {
+    font-size: 32px; letter-spacing: 6px; font-family: 'Courier New', monospace;
+    font-weight: 700; color: #f6ad55; background: #0a0a14; border: 2px dashed #f6ad55;
+    border-radius: 14px; padding: 26px; margin: 24px 0 12px; word-break: break-all;
+  }
+  .win-label { font-size: 14px; color: #888; margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+  @media (min-width: 1024px) {
+    .container { max-width: 760px; padding: 52px 60px; }
+    .question { font-size: 24px; }
+    .big-number { font-size: 76px; }
+    .code { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎭 Quiz Troll</h1>
+  <div class="progress">Câu <span id="qnum">1</span> / 10</div>
+  <div id="stage"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+<script>
+(function(){
+'use strict';
+
+const _D = (() => {
+  try { atob('QQ=='); return s => atob(s); }
+  catch(e) { return s => s; }
+})();
+
+/* ===== Constants ===== */
+const WC = _D('R0FZVE9JWUVVRU0=');      /* GAYTOIYEUEM */
+const A4A = _D('MzE0MTU5MjY1Mw==');    /* 3141592653 */
+const A4B = _D('My4xNDE1OTI2NTM=');    /* 3.141592653 */
+const A7 = _D('IzAwMDBGRg==');          /* #0000FF */
+const A8 = _D('SUk=');                  /* II */
+const A9 = _D('T0s=');                  /* OK */
+
+/* ===== State ===== */
+let C = 1;
+let L = [];
+let K = null;
+const M = String(Math.floor(100000 + Math.random() * 900000));
+const N1 = String(Math.floor(100000 + Math.random() * 900000));
+const A = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+/* ===== DOM ===== */
+const S = document.getElementById('stage');
+const Q = document.getElementById('qnum');
+const F = document.getElementById('feedback');
+
+/* ===== Anti-bot ===== */
+function isBot() {
+  try {
+    return !!(
+      navigator.webdriver ||
+      window._phantom ||
+      window.callPhantom ||
+      window.__nightmare ||
+      window.domAutomation ||
+      window.domAutomationController ||
+      window.__selenium_unwrapped ||
+      window.__playwright ||
+      window.__puppeteer_evaluation_script__
+    );
+  } catch(e) { return false; }
+}
+
+/* ===== Anti-paste ===== */
+function noPaste(inp) {
+  const h = e => { e.preventDefault(); X(); };
+  inp.addEventListener('paste', h);
+  AC(() => inp.removeEventListener('paste', h));
+}
+
+/* ===== Key timing ===== */
+function trackKeys(inp) {
+  const times = [];
+  const h = e => {
+    if (e.isTrusted === false) { X(); return; }
+    times.push(performance.now());
+  };
+  inp.addEventListener('keydown', h);
+  AC(() => inp.removeEventListener('keydown', h));
+  return times;
+}
+function tooFast(times, minMs) {
+  if (times.length < 2) return false;
+  return (times[times.length - 1] - times[0]) < minMs;
+}
+
+/* ===== Cleanup ===== */
+function AC(fn) { L.push(fn); }
+function RC() {
+  for (let i = 0; i < L.length; i++) {
+    try { L[i](); } catch(e) {}
+  }
+  L = [];
+}
+
+/* ===== Feedback ===== */
+function SF(msg, type) {
+  F.textContent = msg;
+  F.className = 'feedback ' + (type || '');
+}
+
+/* ===== Flow ===== */
+function X() {
+  RC();
+  C = A[0];
+  SF('❌ Sai', 'error');
+  R();
+}
+function N() {
+  RC();
+  const i = A.indexOf(C);
+  if (i >= 0 && i < A.length - 1) C = A[i + 1];
+  SF('✅', 'ok');
+  R();
+}
+function G() {
+  RC();
+  Q.textContent = '10';
+  S.innerHTML =
+    '<div class="win-screen">' +
+      '<div class="trophy">🏆</div>' +
+      '<h2>BẠN ĐÃ THẮNG!</h2>' +
+      '<p>Bạn vượt qua cả 10 câu troll.</p>' +
+      '<div class="win-label">Code hoàn thành:</div>' +
+      '<div class="win-code">' + WC + '</div>' +
+    '</div>';
+  SF('🎉', 'ok');
+}
+
+/* ===== Render dispatcher ===== */
+function R() {
+  try {
+    if (isBot()) {
+      S.innerHTML = '<div class="question" style="text-align:center;color:#fc8181">🤖 Phát hiện bot. Chơi thật đi bạn.</div>';
+      return;
+    }
+    Q.textContent = C;
+    S.innerHTML = '';
+    const map = {1: R1, 2: R2, 3: R3, 4: R4, 5: R5, 6: R6, 7: R7, 8: R8, 9: R9, 10: R10};
+    const fn = map[C];
+    if (fn) fn();
+  } catch(e) {}
+}
+
+/* ===== CÂU 1: Đoạn văn bình thường, số ẩn cùng màu nền ===== */
+function R1() {
+  const st = performance.now();
+  S.innerHTML =
+    '<div style="font-size:17px;line-height:1.95;padding:22px;background:#0a0a14;border-radius:12px;margin-bottom:14px;user-select:text;-webkit-user-select:text;color:#eaeaea;border:1px solid #222">' +
+      'Đây là một đoạn văn bản bình thường. ' +
+      '<span style="color:#0a0a14">' + N1 + '</span> ' +
+      'Đây là phần còn lại của đoạn văn. Không có gì đặc biệt ở đây cả. Mọi thứ đều bình thường và không có ẩn ý gì. ' +
+      'Nếu bạn đang đọc đoạn văn này thì bạn đang làm đúng rồi đấy. ' +
+      'Hết đoạn văn.' +
+    '</div>' +
+    '<input type="text" id="q1input" maxlength="6" inputmode="numeric" placeholder="Nhập đáp án" autocomplete="off">' +
+    '<button id="q1submit">Nhập</button>';
+  const inp = document.getElementById('q1input');
+  noPaste(inp);
+  const times = trackKeys(inp);
+
+  const sub = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    if (performance.now() - st < 150) { X(); return; }
+    if (times.length >= 6 && tooFast(times, 120)) { X(); return; }
+    if (inp.value.trim() === N1) N();
+    else X();
+  };
+  document.getElementById('q1submit').onclick = sub;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(e); });
+  try { inp.focus(); } catch(e){}
+}
+
+/* ===== CÂU 2: Pity 100 + nút bay + anti-auto-click ===== */
+function R2() {
+  S.innerHTML =
+    '<div class="question">Click random đến khi ra số &gt; 1000</div>' +
+    '<div class="counter">Đã click: <span id="q2count">0</span> lần</div>' +
+    '<div class="big-number" id="q2num">0</div>';
+
+  const btn = document.createElement('button');
+  btn.id = 'q2click';
+  btn.textContent = 'Click!';
+  btn.style.cssText = 'position:fixed;padding:16px 28px;font-size:16px;font-weight:700;border-radius:10px;border:none;background:#7f9cf5;color:#0a0a14;cursor:pointer;z-index:1000;transition:none;margin:0;box-shadow:0 8px 24px rgba(127,156,245,0.4);';
+  document.body.appendChild(btn);
+  AC(() => btn.remove());
+
+  const numEl = document.getElementById('q2num');
+  const countEl = document.getElementById('q2count');
+
+  const PITY = 100;
+  let count = 0;
+  let lastClickTime = 0;
+  let mouseMoves = 0;
+  let lastClickX = -9999, lastClickY = -9999;
+  const intervals = [];
+
+  function teleport(avoidX, avoidY) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const bw = btn.offsetWidth || 100;
+    const bh = btn.offsetHeight || 52;
+    let newX, newY, tries = 0;
+    do {
+      newX = Math.random() * (w - bw - 20) + 10;
+      newY = Math.random() * (h - bh - 20) + 10;
+      tries++;
+    } while (tries < 40 && Math.hypot(newX - avoidX, newY - avoidY) < 200);
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+  }
+
+  setTimeout(() => teleport(-9999, -9999), 0);
+
+  const onDocClick = e => {
+    lastClickX = e.clientX;
+    lastClickY = e.clientY;
+  };
+  document.addEventListener('click', onDocClick);
+  AC(() => document.removeEventListener('click', onDocClick));
+
+  const onMove = () => { mouseMoves++; };
+  document.addEventListener('mousemove', onMove);
+  AC(() => document.removeEventListener('mousemove', onMove));
+
+  const jitter = setInterval(() => {
+    if (C !== 2) return;
+    teleport(lastClickX, lastClickY);
+  }, 1500);
+  AC(() => clearInterval(jitter));
+
+  btn.addEventListener('click', e => {
+    if (!e.isTrusted) { X(); return; }
+    lastClickX = e.clientX;
+    lastClickY = e.clientY;
+    const now = Date.now();
+    if (lastClickTime && now - lastClickTime < 25) { X(); return; }
+    if (count >= 20 && mouseMoves < 5) { X(); return; }
+    if (lastClickTime) {
+      intervals.push(now - lastClickTime);
+      if (intervals.length >= 20) {
+        const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const variance = intervals.reduce((a, b) => a + (b - mean) ** 2, 0) / intervals.length;
+        const stdev = Math.sqrt(variance);
+        if (stdev < 5 && mean < 300) { X(); return; }
+      }
+    }
+    lastClickTime = now;
+    count++;
+    countEl.textContent = count;
+
+    let result;
+    if (count >= PITY || Math.random() < 0.0001) {
+      result = 1000 + Math.floor(Math.random() * 1000) + 1;
+    } else {
+      result = Math.floor(Math.random() * 1000);
+    }
+    numEl.textContent = result;
+    teleport(e.clientX, e.clientY);
+
+    if (result > 1000) {
+      SF('🎲', 'ok');
+      setTimeout(() => { if (C === 2) N(); }, 900);
+    }
+  });
+}
+
+/* ===== CÂU 3: Code ẩn trong comment HTML ===== */
+function R3() {
+  S.innerHTML =
+    '<div class="question">Thời đồ đá, nhập code 6 số</div>' +
+    '<div id="q3display"></div>' +
+    '<!-- CODE: ' + M + ' -->' +
+    '<input type="text" id="q3input" maxlength="6" inputmode="numeric" placeholder="Nhập đáp án" autocomplete="off">' +
+    '<button id="q3submit">Nhập</button>';
+  const inp = document.getElementById('q3input');
+  noPaste(inp);
+
+  const sub = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    if (inp.value.trim() === M) N();
+    else X();
+  };
+  document.getElementById('q3submit').onclick = sub;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(e); });
+  try { inp.focus(); } catch(e){}
+}
+
+/* ===== CÂU 4: 10 chữ số đầu của Pi ===== */
+function R4() {
+  const st = performance.now();
+  S.innerHTML =
+    '<div class="question">Bạn biết số Pi không?<br>Nhập 10 chữ số đầu của Pi</div>' +
+    '<input type="text" id="q4input" maxlength="11" placeholder="10 chữ số" autocomplete="off">' +
+    '<button id="q4submit">Nhập</button>';
+  const inp = document.getElementById('q4input');
+  noPaste(inp);
+  const times = trackKeys(inp);
+
+  const sub = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    if (performance.now() - st < 150) { X(); return; }
+    if (times.length >= 10 && tooFast(times, 150)) { X(); return; }
+    const v = inp.value.trim();
+    if (v === A4A || v === A4B) N();
+    else X();
+  };
+  document.getElementById('q4submit').onclick = sub;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(e); });
+  try { inp.focus(); } catch(e){}
+}
+
+/* ===== CÂU 5: Nhập số 7 với min=8 ===== */
+function R5() {
+  S.innerHTML =
+    '<div class="question">Nhập số 7</div>' +
+    '<form id="q5form">' +
+      '<input type="number" id="q5input" min="8" max="10" required autocomplete="off">' +
+      '<button type="submit">Nhập</button>' +
+    '</form>';
+  const inp = document.getElementById('q5input');
+  const frm = document.getElementById('q5form');
+  noPaste(inp);
+
+  frm.onsubmit = e => {
+    if (e.isTrusted === false) { X(); return; }
+    e.preventDefault();
+    if (inp.value === '7') N();
+    else X();
+  };
+  try { inp.focus(); } catch(e){}
+}
+
+/* ===== CÂU 6: Đứng yên 10s ===== */
+function R6() {
+  S.innerHTML =
+    '<div class="question">Bạn có muốn qua câu này không?</div>' +
+    '<div class="hold-buttons">' +
+      '<button id="q6yes">Có</button>' +
+      '<button id="q6no">Không</button>' +
+    '</div>';
+  const y = document.getElementById('q6yes');
+  const n = document.getElementById('q6no');
+
+  const trap = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    X();
+  };
+  y.onclick = trap;
+  n.onclick = trap;
+
+  const to = setTimeout(() => {
+    if (C === 6) N();
+  }, 10000);
+  AC(() => clearTimeout(to));
+}
+
+/* ===== CÂU 7: Đây là màu gì? ===== */
+function R7() {
+  const st = performance.now();
+  S.innerHTML =
+    '<div class="question">Đây là màu gì?</div>' +
+    '<button style="background:#0000FF;color:#fff;width:100%;padding:26px;margin-bottom:18px;font-size:18px;border-radius:12px;letter-spacing:1px">NÚT NÀY</button>' +
+    '<input type="text" id="q7input" maxlength="7" placeholder="Mã màu" autocomplete="off">' +
+    '<button id="q7submit">Nhập</button>';
+  const inp = document.getElementById('q7input');
+  noPaste(inp);
+  const times = trackKeys(inp);
+
+  const sub = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    if (performance.now() - st < 150) { X(); return; }
+    if (times.length >= 7 && tooFast(times, 100)) { X(); return; }
+    const v = inp.value.trim().toUpperCase();
+    if (v === A7) N();
+    else X();
+  };
+  document.getElementById('q7submit').onclick = sub;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(e); });
+  try { inp.focus(); } catch(e){}
+}
+
+/* ===== CÂU 8: 1+1 = II ===== */
+function R8() {
+  const st = performance.now();
+  S.innerHTML =
+    '<div class="question">1 + 1 = ?<br>nhập bằng CHỮ, không phải số</div>' +
+    '<input type="text" id="q8input" autocomplete="off">' +
+    '<button id="q8submit">Nhập</button>';
+  const inp = document.getElementById('q8input');
+  noPaste(inp);
+  const times = trackKeys(inp);
+
+  const sub = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    if (performance.now() - st < 100) { X(); return; }
+    if (times.length >= 2 && tooFast(times, 80)) { X(); return; }
+    if (inp.value.trim().toUpperCase() === A8) N();
+    else X();
+  };
+  document.getElementById('q8submit').onclick = sub;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(e); });
+  try { inp.focus(); } catch(e){}
+}
+
+/* ===== CÂU 9: Checkbox 5 lần, 30s ===== */
+function R9() {
+  S.innerHTML =
+    '<div class="question">Đồng ý điều khoản để tiếp tục</div>' +
+    '<div id="q9area"></div>';
+  let cnt = 0;
+  const area = document.getElementById('q9area');
+
+  function show() {
+    if (C !== 9 || !area) return;
+    if (cnt >= 5) {
+      area.innerHTML =
+        '<input type="text" id="q9ok" placeholder="Nhập OK" autocomplete="off">' +
+        '<button id="q9oksubmit">Nhập</button>';
+      const okSub = e => {
+        if (e && e.isTrusted === false) { X(); return; }
+        if (document.getElementById('q9ok').value.trim().toUpperCase() === A9) N();
+        else X();
+      };
+      document.getElementById('q9oksubmit').onclick = okSub;
+      const okInp = document.getElementById('q9ok');
+      noPaste(okInp);
+      okInp.addEventListener('keydown', e => { if (e.key === 'Enter') okSub(e); });
+      try { okInp.focus(); } catch(e){}
+      return;
+    }
+    const lbl = cnt === 0 ? 'Tôi đồng ý' : ('Tôi thật sự đồng ý (' + cnt + ')');
+    area.innerHTML =
+      '<div class="checkbox-wrap">' +
+        '<label><input type="checkbox" id="q9chk"> ' + lbl + '</label>' +
+      '</div>';
+    document.getElementById('q9chk').onchange = e => {
+      if (e.isTrusted === false) { X(); return; }
+      if (!e.target.checked) return;
+      cnt++;
+      if (cnt >= 5) show();
+      else {
+        let cd = 30;
+        area.innerHTML = '<div style="padding:20px;color:#888;text-align:center;font-size:16px">⏳ Chờ <span id="q9cd" style="color:#7f9cf5;font-weight:700">' + cd + '</span>s...</div>';
+        const cdI = setInterval(() => {
+          cd--;
+          const el = document.getElementById('q9cd');
+          if (el) el.textContent = cd;
+          if (cd <= 0) { clearInterval(cdI); if (C === 9) show(); }
+        }, 1000);
+        AC(() => clearInterval(cdI));
+      }
+    };
+  }
+  show();
+}
+
+/* ===== CÂU 10: key câu 1 + mã câu 3 ===== */
+function R10() {
+  S.innerHTML =
+    '<div class="question">1+3</div>' +
+    '<input type="text" id="q10input" autocomplete="off">' +
+    '<button id="q10submit">Nhập</button>' +
+    '<div id="q10exit"></div>';
+  const inp = document.getElementById('q10input');
+  noPaste(inp);
+  const sub = e => {
+    if (e && e.isTrusted === false) { X(); return; }
+    const v = inp.value.trim();
+    if (K && v === K + M) G();
+    else X();
+  };
+  document.getElementById('q10submit').onclick = sub;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') sub(e); });
+  try { inp.focus(); } catch(e){}
+
+  const to = setTimeout(() => {
+    if (C !== 10) return;
+    const ex = document.getElementById('q10exit');
+    if (ex) {
+      ex.innerHTML = '<button class="danger" id="q10exitbtn" style="margin-top:14px">Thoát</button>';
+      document.getElementById('q10exitbtn').onclick = () => alert('😈 Bạn không thể thắng.');
+    }
+  }, 30000);
+  AC(() => clearTimeout(to));
+}
+
+/* ===== Init ===== */
+R();
+})();
+</script>
+</body>
+</html>
